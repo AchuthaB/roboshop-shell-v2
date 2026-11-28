@@ -2,14 +2,15 @@
 
 ami_id="ami-0055977a6e828a4f4"
 instance_type="t3.micro"
-domain_name="devscps.online"       
+domain_name="devscps.online"
 hosted_zone_id="Z07296471I6F0WMVT726J"
+
 
 for instance in $@
 do
-    echo "Creating instance: $instance"
+   echo "Creating instance: $instance"
 
-    instance_id=$(aws ec2 run-instances \
+   instance_id=$(aws ec2 run-instances \
             --image-id $ami_id \
             --instance-type $instance_type \
             --security-groups "roboshop-common" "roboshop-$instance" \
@@ -20,7 +21,7 @@ do
 
     echo "$instance instance ID: $instance_id"
 
-    if [ $instance != "frontend" ]; then
+     if [ $instance != "frontend" ]; then
         IP=$( aws ec2 describe-instances --instance-ids $instance_id \
              --query 'Reservations[].Instances[].PrivateIpAddress' --output text
         )
@@ -45,10 +46,12 @@ do
                     "Type": "A",
                     "TTL": 1,
                     "ResourceRecords": [{"Value": "'$IP'"}]
-                }
+                     }
             }
         ]
     }'
 
     echo "Updated R53 record for $instance"
+ 
+
 done
